@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="data:," />
+<title>硅谷双层 AI 总部 · 2K 像素科技大楼 | B50 实机可玩</title>
+<style>
+  :root {
+    --gold: #f0cf85;
+    --border: #4b3928;
+    --panel: rgba(20, 17, 22, 0.84);
+    --ink: #fbf4e4;
+    --mut: #c9bca5;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: #101216;
+    display: flex; align-items: center; justify-content: center;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+  }
+  #stage {
+    position: relative;
+    width: 100vw; height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    background: #0d1015;
+  }
+  #game-canvas {
+    width: min(100vw, calc(100vh * 16 / 9));
+    height: min(100vh, calc(100vw * 9 / 16));
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    box-shadow: 0 22px 70px rgba(0,0,0,0.78);
+    cursor: pointer;
+  }
+
+  .hud-hidden #hud-top,
+  .hud-hidden #hud-bottom { opacity: 0 !important; pointer-events: none !important; }
+  .top-hidden #hud-top { opacity: 0 !important; pointer-events: none !important; }
+
+  #hud-top {
+    position: fixed; top: 14px; left: 16px; right: 16px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    pointer-events: none; z-index: 20; transition: opacity 0.25s;
+  }
+  .title-pill {
+    pointer-events: auto;
+    background: var(--panel);
+    border: 2px solid var(--gold);
+    box-shadow: 0 4px 0 rgba(0,0,0,0.55);
+    padding: 6px 13px; border-radius: 4px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .title-main { font-size: 14px; font-weight: 800; letter-spacing: 1px; color: #fff4d2; }
+  .title-sub { font-size: 11px; color: var(--mut); }
+
+  .toolbar {
+    pointer-events: auto;
+    display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end;
+  }
+  .px-btn {
+    background: var(--panel);
+    border: 2px solid rgba(240, 207, 133, 0.52);
+    box-shadow: 0 3px 0 rgba(0,0,0,0.5);
+    color: var(--ink);
+    padding: 5px 10px; border-radius: 4px;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    font-family: inherit; transition: transform 0.1s, border-color 0.15s;
+  }
+  .px-btn:hover { border-color: #fff2be; transform: translateY(-1px); }
+  .px-btn:active { transform: translateY(1px); }
+  .px-btn.active { background: rgba(240, 207, 133, 0.24); border-color: #fff2be; color: #fff7dc; }
+  .px-btn.duel {
+    background: linear-gradient(180deg, #b83a32, #82221e);
+    border-color: #ffd085; color: #fff8e6;
+  }
+
+  #hud-bottom {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+    z-index: 22; pointer-events: none; transition: opacity 0.25s;
+    width: min(860px, calc(100vw - 28px));
+    display: flex; justify-content: center;
+  }
+  #explore-bar {
+    pointer-events: auto;
+    background: var(--panel);
+    border: 2px solid rgba(240, 207, 133, 0.48);
+    border-radius: 4px; padding: 6px 14px;
+    font-size: 12px; color: var(--mut);
+    box-shadow: 0 4px 0 rgba(0,0,0,0.45);
+  }
+  #explore-bar b { color: var(--gold); }
+
+  #duel-bar {
+    display: none; pointer-events: auto; width: 100%;
+    background: rgba(18, 16, 24, 0.90);
+    border: 2px solid var(--gold);
+    border-radius: 5px; padding: 9px 12px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.7);
+    flex-direction: column; gap: 7px;
+  }
+  #duel-bar.open { display: flex; }
+
+  .duel-top {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+  }
+  .duel-side { display: flex; flex-direction: column; gap: 3px; }
+  .duel-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 800; }
+  .duel-sh {
+    font-size: 11px; padding: 1px 6px; border-radius: 3px;
+    background: rgba(74, 168, 240, 0.2); border: 1px solid #75c8ff; color: #a8e0ff;
+  }
+  .duel-sh.broken { background: rgba(240, 78, 72, 0.28); border-color: #ff8a84; color: #ffd4d2; }
+  .hp-bar { height: 8px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); overflow: hidden; }
+  .hp-in { height: 100%; background: linear-gradient(90deg, #42c986, #9be86a); transition: width 0.28s; }
+  .hp-in.r { background: linear-gradient(90deg, #e04c48, #f5944c); }
+  .vs-badge { font-size: 15px; font-weight: 900; color: var(--gold); letter-spacing: 2px; }
+
+  .duel-cmds { display: flex; gap: 7px; align-items: center; }
+  .sk-btn {
+    flex: 1; background: rgba(34, 30, 44, 0.92);
+    border: 2px solid rgba(240, 207, 133, 0.52);
+    color: var(--ink); padding: 7px 10px; border-radius: 4px;
+    cursor: pointer; text-align: left; font-family: inherit;
+    transition: all 0.12s;
+  }
+  .sk-btn:hover:not(:disabled) { border-color: #fff2be; background: rgba(56, 48, 70, 0.96); transform: translateY(-1px); }
+  .sk-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .sk-btn.ult { background: linear-gradient(180deg, rgba(168, 62, 34, 0.85), rgba(114, 34, 24, 0.9)); border-color: #ffcf6e; }
+  .sk-t { font-size: 12.5px; font-weight: 800; display: block; }
+  .sk-d { font-size: 10.5px; color: var(--mut); display: block; margin-top: 1px; }
+  .duel-msg { font-size: 11.5px; color: #ffeab8; text-align: center; min-height: 16px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game-canvas" width="1920" height="1080"></canvas>
+</div>
+
+<div id="hud-top">
+  <div class="title-pill">
+    <span class="title-main">🏢 硅谷双层 AI 总部 · 2K 像素科技大楼</span>
+    <span class="title-sub" id="mode-lbl">1F↔2F A* 连通寻路 · 7 位程序员 NPC 在线</span>
+  </div>
+  <div class="toolbar">
+    <button class="px-btn active" id="hbtn-0" onclick="window.__g2d?.pickHero(0)">🐟 大肥鱼</button>
+    <button class="px-btn" id="hbtn-1" onclick="window.__g2d?.pickHero(1)">🍊 大橘</button>
+    <button class="px-btn" id="hbtn-2" onclick="window.__g2d?.pickHero(2)">🐱 哈基米</button>
+    <button class="px-btn" id="hbtn-3" onclick="window.__g2d?.pickHero(3)">🐉 白龙</button>
+    <button class="px-btn" id="hbtn-4" onclick="window.__g2d?.pickHero(4)">🪓 Grok</button>
+    <button class="px-btn" id="btn-cam" onclick="window.__g2d?.toggleCam()">🎥 跟拍近景</button>
+    <button class="px-btn" id="btn-slide" onclick="window.__g2d?.rideSlide()">🛝 滑滑梯</button>
+    <button class="px-btn" id="btn-dusk" onclick="window.__g2d?.toggleDusk()">🌙 深夜加班</button>
+    <button class="px-btn duel" id="btn-duel" onclick="window.__g2d?.toggleDuel()">⚔ PR 评审互殴</button>
+    <button class="px-btn" id="btn-xray" onclick="window.__g2d?.cycleXray()">🔍 拆层/碰撞</button>
+    <button class="px-btn" id="btn-demo" onclick="window.__g2d?.startDemo()">▶ 演示</button>
+  </div>
+</div>
+
+<div id="hud-bottom">
+  <div id="explore-bar">
+    <b>WASD / 点击 1F 或 2F 任意走廊</b> 沿大阶梯跨层 A* 零穿模寻路 · <b>Z / 滚轮</b> 全景/跟拍 · <b>1–5</b> 切换 AI 娘 · <b>Space</b> 玻璃桥 PR 互殴轰进水景池 · <b>N</b> 深夜加班 · <b>V</b> 透视碰撞网 · <b>H</b> 纯净画面
+  </div>
+  <div id="duel-bar">
+    <div class="duel-msg" id="duel-msg">中庭玻璃桥 Code Review 开打！破 3 层护盾触发 BREAK，把对手轰进 1F 苹果风室内水景池！</div>
+    <div class="duel-top">
+      <div class="duel-side">
+        <div class="duel-head"><span id="dl-name">🐟 大肥鱼</span><span class="duel-sh" id="dl-sh">◆ 护盾 3</span></div>
+        <div class="hp-bar"><div class="hp-in" id="dl-hp" style="width:100%"></div></div>
+      </div>
+      <div class="vs-badge">VS</div>
+      <div class="duel-side">
+        <div class="duel-head"><span id="dr-name">🍊 大橘</span><span class="duel-sh" id="dr-sh">◆ 护盾 3</span></div>
+        <div class="hp-bar"><div class="hp-in r" id="dr-hp" style="width:100%"></div></div>
+      </div>
+    </div>
+    <div class="duel-cmds">
+      <button class="sk-btn" id="dsk-0" onclick="window.__g2d?.duelCast(0)">
+        <span class="sk-t" id="dsk0-t">🍚 飞碗白米饭</span>
+        <span class="sk-d" id="dsk0-d">快速飞碗 · 破 1 盾</span>
+      </button>
+      <button class="sk-btn" id="dsk-1" onclick="window.__g2d?.duelCast(1)">
+        <span class="sk-t" id="dsk1-t">💭 干饭思考 487s</span>
+        <span class="sk-d" id="dsk1-d">原地抱碗回血 +28</span>
+      </button>
+      <button class="sk-btn ult" id="dsk-2" onclick="window.__g2d?.duelCast(2)">
+        <span class="sk-t" id="dsk2-t">🌊 巨鲸拍浪奥义</span>
+        <span class="sk-d" id="dsk2-d">破 2 盾高伤 · 击飞落水!</span>
+      </button>
+      <button class="px-btn" onclick="window.__g2d?.exitDuel()" style="padding:12px 12px;">退出</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./src/game2d.js"></script>
+</body>
+</html>

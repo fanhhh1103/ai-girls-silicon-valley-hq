@@ -1,0 +1,387 @@
+{
+  "water": {
+    "x": 694,
+    "y": 526,
+    "w": 653,
+    "h": 489,
+    "frames": [
+      "water_f00.png",
+      "water_f01.png",
+      "water_f02.png",
+      "water_f03.png",
+      "water_f04.png",
+      "water_f05.png",
+      "water_f06.png",
+      "water_f07.png",
+      "water_f08.png",
+      "water_f09.png",
+      "water_f10.png",
+      "water_f11.png"
+    ]
+  },
+  "occluders": [
+    {
+      "key": "2f_espresso",
+      "file": "occ_2f_espresso.png",
+      "x": 974,
+      "y": 96,
+      "w": 275,
+      "h": 191,
+      "order": 1,
+      "sortKey": 245,
+      "minX": 972,
+      "maxX": 1248,
+      "base": [
+        "lin",
+        972,
+        268,
+        1248,
+        185
+      ],
+      "jumpClearZ": 58
+    },
+    {
+      "key": "2f_desk_back",
+      "file": "occ_2f_desk_back.png",
+      "x": 65,
+      "y": 200,
+      "w": 352,
+      "h": 218,
+      "order": 2,
+      "sortKey": 330,
+      "minX": 65,
+      "maxX": 425,
+      "base": [
+        "lin",
+        65,
+        412,
+        425,
+        282
+      ],
+      "jumpClearZ": 58
+    },
+    {
+      "key": "2f_sofas",
+      "file": "occ_2f_sofas.png",
+      "x": 1172,
+      "y": 204,
+      "w": 369,
+      "h": 230,
+      "order": 3,
+      "sortKey": 388,
+      "minX": 1158,
+      "maxX": 1548,
+      "base": [
+        "lin",
+        1158,
+        348,
+        1548,
+        426
+      ],
+      "jumpClearZ": 58
+    },
+    {
+      "key": "2f_desk_front",
+      "file": "occ_2f_desk_front.png",
+      "x": 205,
+      "y": 272,
+      "w": 369,
+      "h": 220,
+      "order": 4,
+      "sortKey": 415,
+      "minX": 205,
+      "maxX": 582,
+      "base": [
+        "lin",
+        205,
+        492,
+        582,
+        362
+      ],
+      "jumpClearZ": 58
+    },
+    {
+      "key": "2f_planter_r",
+      "file": "occ_2f_planter_r.png",
+      "x": 1278,
+      "y": 368,
+      "w": 71,
+      "h": 101,
+      "order": 5,
+      "sortKey": 462,
+      "minX": 1278,
+      "maxX": 1348,
+      "base": [
+        "const",
+        464
+      ],
+      "jumpClearZ": 58
+    },
+    {
+      "key": "2f_rail_r",
+      "file": "occ_2f_rail_r.png",
+      "x": 1192,
+      "y": 318,
+      "w": 425,
+      "h": 215,
+      "order": 6,
+      "sortKey": 470,
+      "minX": 1192,
+      "maxX": 1616,
+      "base": [
+        "v",
+        1192,
+        456,
+        1318,
+        520,
+        1616,
+        376
+      ],
+      "jumpClearZ": 52
+    },
+    {
+      "key": "2f_rail_l",
+      "file": "occ_2f_rail_l.png",
+      "x": 0,
+      "y": 274,
+      "w": 925,
+      "h": 343,
+      "order": 7,
+      "sortKey": 485,
+      "minX": 0,
+      "maxX": 924,
+      "base": [
+        "v",
+        0,
+        456,
+        346,
+        610,
+        924,
+        326
+      ],
+      "jumpClearZ": 52
+    },
+    {
+      "key": "stair_rail",
+      "file": "occ_stair_rail.png",
+      "x": 856,
+      "y": 368,
+      "w": 273,
+      "h": 303,
+      "order": 8,
+      "sortKey": 560,
+      "minX": 856,
+      "maxX": 1128,
+      "base": [
+        "lin",
+        856,
+        666,
+        1128,
+        398
+      ],
+      "jumpClearZ": 26
+    },
+    {
+      "key": "google_slide",
+      "file": "occ_google_slide.png",
+      "x": 1058,
+      "y": 397,
+      "w": 125,
+      "h": 340,
+      "order": 9,
+      "sortKey": 640,
+      "minX": 1056,
+      "maxX": 1190,
+      "base": [
+        "lin",
+        1056,
+        738,
+        1190,
+        412
+      ],
+      "jumpClearZ": 24
+    },
+    {
+      "key": "1f_monstera",
+      "file": "occ_1f_monstera.png",
+      "x": 306,
+      "y": 646,
+      "w": 99,
+      "h": 157,
+      "order": 10,
+      "sortKey": 804,
+      "minX": 306,
+      "maxX": 404,
+      "base": [
+        "const",
+        804
+      ],
+      "jumpClearZ": 58
+    },
+    {
+      "key": "1f_bridge",
+      "file": "occ_1f_bridge_rail.png",
+      "x": 736,
+      "y": 728,
+      "w": 383,
+      "h": 235,
+      "order": 11,
+      "sortKey": 858,
+      "minX": 736,
+      "maxX": 1118,
+      "base": [
+        "lin",
+        736,
+        774,
+        1118,
+        958
+      ],
+      "jumpClearZ": 44
+    },
+    {
+      "key": "1f_desk_mid",
+      "file": "occ_1f_desk_mid.png",
+      "x": 0,
+      "y": 682,
+      "w": 179,
+      "h": 187,
+      "order": 12,
+      "sortKey": 868,
+      "minX": 0,
+      "maxX": 178,
+      "base": [
+        "const",
+        868
+      ],
+      "jumpClearZ": 58
+    },
+    {
+      "key": "1f_chairs",
+      "file": "occ_1f_lounge_chairs.png",
+      "x": 1262,
+      "y": 782,
+      "w": 196,
+      "h": 145,
+      "order": 13,
+      "sortKey": 916,
+      "minX": 1262,
+      "maxX": 1458,
+      "base": [
+        "const",
+        916
+      ],
+      "jumpClearZ": 58
+    },
+    {
+      "key": "1f_desk_bl",
+      "file": "occ_1f_desk_bl.png",
+      "x": 120,
+      "y": 778,
+      "w": 298,
+      "h": 245,
+      "order": 14,
+      "sortKey": 920,
+      "minX": 120,
+      "maxX": 446,
+      "base": [
+        "lin",
+        120,
+        962,
+        446,
+        855
+      ],
+      "jumpClearZ": 58
+    },
+    {
+      "key": "1f_olive_l",
+      "file": "occ_1f_olive_l.png",
+      "x": 1638,
+      "y": 735,
+      "w": 88,
+      "h": 152,
+      "order": 15,
+      "sortKey": 882,
+      "minX": 1638,
+      "maxX": 1725,
+      "base": [
+        "const",
+        882
+      ],
+      "jumpClearZ": 58
+    },
+    {
+      "key": "1f_olive_r",
+      "file": "occ_1f_olive_r.png",
+      "x": 1825,
+      "y": 835,
+      "w": 95,
+      "h": 164,
+      "order": 16,
+      "sortKey": 992,
+      "minX": 1825,
+      "maxX": 1920,
+      "base": [
+        "const",
+        992
+      ],
+      "jumpClearZ": 58
+    },
+    {
+      "key": "1f_rec",
+      "file": "occ_1f_reception_desk.png",
+      "x": 1622,
+      "y": 862,
+      "w": 211,
+      "h": 157,
+      "order": 17,
+      "sortKey": 985,
+      "minX": 1622,
+      "maxX": 1832,
+      "base": [
+        "lin",
+        1622,
+        945,
+        1832,
+        1012
+      ],
+      "jumpClearZ": 58
+    },
+    {
+      "key": "1f_pedestal",
+      "file": "occ_1f_gpu_pedestal.png",
+      "x": 1451,
+      "y": 882,
+      "w": 94,
+      "h": 139,
+      "order": 18,
+      "sortKey": 1004,
+      "minX": 1451,
+      "maxX": 1544,
+      "base": [
+        "ped",
+        1451,
+        1544,
+        994,
+        26
+      ],
+      "jumpClearZ": 52
+    },
+    {
+      "key": "1f_desk_bc",
+      "file": "occ_1f_desk_bc.png",
+      "x": 382,
+      "y": 923,
+      "w": 250,
+      "h": 157,
+      "order": 19,
+      "sortKey": 1075,
+      "minX": 382,
+      "maxX": 655,
+      "base": [
+        "const",
+        1075
+      ],
+      "jumpClearZ": 58
+    }
+  ]
+}
