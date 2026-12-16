@@ -34,7 +34,7 @@ const AI_GIRLS = [
     ],
   },
   {
-    key: 'daju', name: '大橘', icon: '🍊', color: '#ff8a4c',
+    key: 'daju', name: '小克', icon: '🍊', color: '#ff8a4c',
     sheet: './assets_2d/sprites_2k/daju_2k.png',
     battleDir: -1,
     start: { x: 1092, y: 318 }, // 2F Silicon Valley Espresso Micro-Kitchen & Lounge
@@ -148,7 +148,7 @@ const PROGRAMMER_NPCS = [
     start: { x: 1248, y: 224 },
     waypoints: [{ x: 1248, y: 224 }, { x: 1025, y: 312 }, { x: 865, y: 288 }, { x: 1185, y: 378 }],
     emotes: ['☕', '♥', '♪'],
-    lines: ['大橘姐帮我审下 PR 呗 ☕', '免费手冲冷萃是第一生产力！'],
+    lines: ['小克姐帮我审下 PR 呗 ☕', '免费手冲冷萃是第一生产力！'],
   },
   {
     key: 'prog_xiaozhou', name: '产品小周', sheet: './assets_2d/sprites_2k/prog_ponytail_2k.png',
@@ -223,7 +223,9 @@ function makeBaselineFn(spec) {
 
 async function loadBitmap(url) {
   const res = await fetch(url);
+  if(!res.ok)throw Error('图片下载失败（HTTP '+res.status+'） '+url);
   const blob = await res.blob();
+  Trial.touch();
   if (typeof createImageBitmap === 'function') {
     return await createImageBitmap(blob);
   }
@@ -318,7 +320,9 @@ class SiliconValley2FGame {
     this._syncCamButton();
     this._syncHeroButtons();
 
-    this._loadAll().then(() => {
+    this._loadAll().then(async () => {
+      Trial.step(94,'正在绘制第一帧…');
+      await Trial.paint();
       this.ready = true;
       if (this.camFollow) {
         const h = this.actors[this.heroIdx];
@@ -361,8 +365,10 @@ class SiliconValley2FGame {
         this._draw();
       } else {
         requestAnimationFrame(ts => this._loop(ts));
+        await Trial.paint();
       }
-    });
+      await Trial.ready();
+    }).catch(Trial.fail);
   }
 
   async _bakeNightLightmap() {
@@ -386,10 +392,12 @@ class SiliconValley2FGame {
 
   async _loadAll() {
     const baseDir = './assets_2d/layers_sv2f_v2/';
-    const manifest = await (await fetch(`${baseDir}manifest.json`)).json();
+    Trial.step(10,'正在读取大楼布局…');await Trial.paint();
+const manifest = await (await fetch(`${baseDir}manifest.json`)).json();
 
     // Load BG, walk_mask, night lightmap, ALL 12 water frames, ALL 19 tight-cropped occluders & sprites in parallel!
-    const [bgBmp, walkBmp] = await Promise.all([
+    Trial.step(20,'正在加载总部和灯光…');await Trial.paint();
+const [bgBmp, walkBmp] = await Promise.all([
       loadBitmap('./assets_2d/bg_sv2f_1920.png'),
       loadBitmap(`${baseDir}walk_mask.png`),
       this._bakeNightLightmap(),
@@ -405,13 +413,15 @@ class SiliconValley2FGame {
     this.nav.loadFromImageData(tctx.getImageData(0, 0, W, H).data);
 
     // Parallel load 12 pre-baked tight water frames (ZERO putImageData at runtime!)
-    this.waterBox = manifest.water;
+    Trial.step(38,'正在绘制水面…');await Trial.paint();
+this.waterBox = manifest.water;
     this.waterBitmaps = await Promise.all(
       manifest.water.frames.map(fn => loadBitmap(`${baseDir}${fn}`))
     );
 
     // Parallel load 19 tight-cropped occluder GPU bitmaps (31.3x less fillrate!)
-    const occBmps = await Promise.all(
+    Trial.step(57,'正在布置办公室…');await Trial.paint();
+const occBmps = await Promise.all(
       manifest.occluders.map(o => loadBitmap(`${baseDir}${o.file}`))
     );
     this.occluders = manifest.occluders.map((o, idx) => ({
@@ -423,7 +433,8 @@ class SiliconValley2FGame {
     // Parallel load all unique character sprite sheets (deduplicated!)
     const allDefs = [...AI_GIRLS, ...PROGRAMMER_NPCS];
     const uniqueUrls = [...new Set(allDefs.map(d => d.sheet))];
-    const bmpArr = await Promise.all(uniqueUrls.map(u => loadBitmap(u)));
+    Trial.step(75,'正在加载小克和伙伴们…');await Trial.paint();
+const bmpArr = await Promise.all(uniqueUrls.map(u => loadBitmap(u)));
     const sheetMap = new Map(uniqueUrls.map((u, i) => [u, bmpArr[i]]));
 
     // Instantiate 5 AI Girls
