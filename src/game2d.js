@@ -1163,6 +1163,7 @@ const bmpArr = await Promise.all(uniqueUrls.map(u => loadBitmap(u)));
       }
 
       let vx = 0, vy = 0;
+      let route = null, reach = Infinity; // clicked route being followed, distance to its next waypoint
       if (!a.isNpc && a.idx === this.heroIdx) {
         if (this.keys['KeyW'] || this.keys['ArrowUp']) vy -= 1;
         if (this.keys['KeyS'] || this.keys['ArrowDown']) vy += 1;
@@ -1173,8 +1174,8 @@ const bmpArr = await Promise.all(uniqueUrls.map(u => loadBitmap(u)));
           const wp = a.path[0];
           const dx = wp.x - a.x, dy = wp.y - a.y;
           const dist = Math.hypot(dx, dy);
-          if (dist < 7) a.path.shift();
-          else { vx = dx / dist; vy = dy / dist; }
+          if (dist < 0.5) a.path.shift();
+          else { vx = dx / dist; vy = dy / dist; route = a.path; reach = dist; }
         }
       } else {
         if (a.path.length > 0) {
@@ -1209,13 +1210,28 @@ const bmpArr = await Promise.all(uniqueUrls.map(u => loadBitmap(u)));
       const speed = (!a.isNpc && a.idx === this.heroIdx) ? 210 : (a.isNpc ? 94 : 108);
       if (vx !== 0 || vy !== 0) {
         const len = Math.hypot(vx, vy) || 1;
-        const nx = a.x + (vx / len) * speed * dt;
-        const ny = a.y + (vy / len) * speed * dt;
+        // Land exactly on each waypoint: turning early leaves the line findPath checked and clips wall corners.
+        const step = Math.min(speed * dt, reach);
+        const nx = a.x + (vx / len) * step;
+        const ny = a.y + (vy / len) * step;
+        const clear = this.nav.isWalkablePx(nx, ny);
         let moved = false;
-        if (this.nav.isWalkablePx(nx, ny)) { a.x = nx; a.y = ny; moved = true; }
+        if (clear) { a.x = nx; a.y = ny; moved = true; }
         else if (this.nav.isWalkablePx(nx, a.y)) { a.x = nx; moved = true; }
         else if (this.nav.isWalkablePx(a.x, ny)) { a.y = ny; moved = true; }
         else { a.path = []; a.aiTimer = 1.6; }
+
+        if (route) {
+          if (clear) {
+            if (step === reach) route.shift();
+          } else {
+            // Nudged off the line by a passer-by: find a new way to the same spot instead of giving up.
+            const goal = route[route.length - 1];
+            const tries = (route.tries || 0) + 1;
+            a.path = tries <= 120 ? this.nav.findPath(a.x, a.y, goal.x, goal.y) : [];
+            a.path.tries = tries;
+          }
+        }
 
         if (moved) {
           a.moving = true;

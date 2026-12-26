@@ -48,10 +48,16 @@ export class NavGrid {
         this.grid[r * this.cols + c] = ok ? 1 : 0;
       }
     }
+    // 2px grid over the same mask, only searched when a passage is too narrow for the main grid.
+    if (cs > 2) {
+      this.fine = new NavGrid(W, H, 2);
+      this.fine.loadFromImageData(rgbaData);
+      this.fine.pxMask = this.pxMask;
+    }
   }
 
   isWalkablePx(x, y) {
-    const ix = x | 0, iy = y | 0;
+    const ix = (x + 1e-6) | 0, iy = (y + 1e-6) | 0; // rounding: 803.9999999999998 is pixel 804
     if (ix < 0 || ix >= this.W || iy < 0 || iy >= this.H) return false;
     return this.pxMask[iy * this.W + ix] === 1;
   }
@@ -59,7 +65,7 @@ export class NavGrid {
   hasLineOfSight(x0, y0, x1, y1) {
     const dx = x1 - x0, dy = y1 - y0;
     const dist = Math.hypot(dx, dy);
-    const steps = Math.max(2, Math.ceil(dist / 4));
+    const steps = Math.max(2, Math.ceil(dist * 2)); // every 0.5px: a 4px stride skipped thin wall corners
     for (let i = 1; i < steps; i++) {
       const t = i / steps;
       if (!this.isWalkablePx(x0 + dx * t, y0 + dy * t)) return false;
@@ -83,16 +89,24 @@ export class NavGrid {
     return null;
   }
 
+  // Prefer a cell in clear sight of (x, y), so the first and last leg of a route never cut through a wall corner.
   nearestWalkableCell(x, y) {
+    return this._nearestCell(x, y, 6, true) || this._nearestCell(x, y, 28, false);
+  }
+
+  _nearestCell(x, y, maxRad, needSight) {
+    const half = this.cell >> 1;
+    const fits = (c, r) => this.grid[r * this.cols + c] &&
+      (!needSight || this.hasLineOfSight(x, y, c * this.cell + half, r * this.cell + half));
     const sc = Math.max(0, Math.min(this.cols - 1, Math.floor(x / this.cell)));
     const sr = Math.max(0, Math.min(this.rows - 1, Math.floor(y / this.cell)));
-    if (this.grid[sr * this.cols + sc]) return { c: sc, r: sr };
-    for (let rad = 1; rad <= 28; rad++) {
+    if (fits(sc, sr)) return { c: sc, r: sr };
+    for (let rad = 1; rad <= maxRad; rad++) {
       for (let dr = -rad; dr <= rad; dr++) {
         for (let dc = -rad; dc <= rad; dc++) {
           if (Math.abs(dr) !== rad && Math.abs(dc) !== rad) continue;
           const nr = sr + dr, nc = sc + dc;
-          if (nr >= 0 && nr < this.rows && nc >= 0 && nc < this.cols && this.grid[nr * this.cols + nc]) {
+          if (nr >= 0 && nr < this.rows && nc >= 0 && nc < this.cols && fits(nc, nr)) {
             return { c: nc, r: nr };
           }
         }
@@ -180,7 +194,7 @@ export class NavGrid {
 
     let found = false;
     let iters = 0;
-    while (heapLen > 0 && iters++ < 10000) {
+    while (heapLen > 0 && iters++ < 400000) {
       const cur = pop();
       if (cur === goalIdx) { found = true; break; }
       if (closed[cur] === stamp) continue;
@@ -210,7 +224,7 @@ export class NavGrid {
       }
     }
 
-    if (!found) return [];
+    if (!found) return this.fine ? this.fine.findPath(sx, sy, ex, ey) : [];
 
     const raw = [];
     let cur = goalIdx;
